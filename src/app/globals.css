@@ -123,3 +123,43 @@ img, video { display: block; }
   .js .split-word { opacity: 1; }
   .js .clip-reveal { clip-path: none; }
 }
+
+/* Race-cover art direction */
+.hero-cover { text-shadow: 0 2px 24px rgba(0,0,0,.25); }
+.hero-kicker { display: flex; align-items: center; gap: .8rem; }
+.hero-kicker-dot { flex: 0 0 auto; width: .5rem; height: .5rem; border-radius: 50%; background: var(--ds-color-accent); box-shadow: 0 0 18px var(--ds-color-accent); }
+.hero-title { font-size: clamp(5.5rem, 12.5vw, 13.5rem); line-height: .72; letter-spacing: -.055em; }
+.hero-title > span { display: block; }
+.hero-title > span + span { margin-top: .16em; }
+.hero-title-outline { color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.9); }
+.hero-title-outline .text-accent { -webkit-text-stroke: 0; }
+.hero-discover-arrow { display: grid; width: 3.25rem; height: 3.25rem; place-items: center; border: 1px solid rgba(255,255,255,.65); border-radius: 50%; transition: background .3s, border-color .3s; }
+.hero-discover:hover .hero-discover-arrow { background: var(--ds-color-accent); border-color: var(--ds-color-accent); }
+.hero-coordinate { position: absolute; right: 2rem; bottom: 5rem; z-index: 10; writing-mode: vertical-rl; font: 10px var(--ds-font-mono); letter-spacing: .22em; color: rgba(255,255,255,.7); }
+.hero-coordinate span { color: var(--ds-color-accent); margin: .75rem 0; }
+.race-ticker { overflow: hidden; background: var(--ds-color-accent); color: white; }
+.race-ticker > div { display: flex; width: max-content; align-items: center; gap: 2rem; padding: .9rem 0; font: 700 .7rem var(--ds-font-mono); letter-spacing: .18em; animation: ticker 32s linear infinite; }
+.race-ticker b { font-size: 1.2rem; line-height: 1; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+.home-intro { background: radial-gradient(ellipse at 85% 25%, rgba(130,30,36,.14), transparent 35%); }
+.home-intro figure > div { border-radius: 0; }
+.home-intro figure { position: relative; }
+.home-intro figure::before { content: '01 / THE PEOPLE'; position: absolute; top: 1rem; left: 1rem; z-index: 2; padding: .6rem .8rem; background: var(--ds-color-accent); color: white; font: 10px var(--ds-font-mono); letter-spacing: .14em; }
+.home-results { background-image: linear-gradient(115deg, rgba(255,255,255,.025), transparent 50%); }
+.result-card { min-height: 220px; transition: background .35s ease, transform .35s ease; }
+.result-card:hover { background: #222124; }
+.explore-card { border-radius: 0; }
+.explore-card::after { content: ''; position: absolute; inset: .75rem; border: 1px solid rgba(255,255,255,.18); pointer-events: none; transition: inset .4s, border-color .4s; }
+.explore-card:hover::after { inset: .45rem; border-color: rgba(255,255,255,.5); }
+.page-hero::after { content: ''; position: absolute; right: 4%; bottom: 0; width: 1px; height: 25%; background: linear-gradient(transparent, var(--ds-color-accent)); }
+.site-footer { background: #0c0c0d; }
+.footer-heading { padding-top: clamp(4rem, 8vw, 8rem); padding-bottom: clamp(2rem, 4vw, 4rem); border-bottom: 1px solid var(--ds-color-border); font-family: var(--ds-font-display); font-size: clamp(3.5rem, 9vw, 9rem); font-weight: 900; line-height: .82; letter-spacing: -.045em; }
+.footer-heading span { color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.55); }
+@media (max-width: 639px) {
+  .hero-kicker { gap: .5rem; font-size: 9px; letter-spacing: .12em; }
+  .hero-kicker > span { white-space: nowrap; }
+  .hero-title { font-size: clamp(5rem, 22vw, 8rem); }
+  .hero-coordinate { display: none; }
+  .hero-bottom { padding-top: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .race-ticker > div { animation: none; } }

@@ -58,7 +58,7 @@ export function PageHero({ eyebrow, title, intro, image, video, objectPosition =
   }, [vSrc, vMobile])
 
   return (
-    <section ref={root} data-page-hero className={cn("fouc relative isolate flex items-end overflow-hidden bg-background", tall ? "min-h-svh" : "min-h-[78svh]")}>
+    <section ref={root} data-page-hero className={cn("page-hero fouc relative isolate flex items-end overflow-hidden bg-background", tall ? "min-h-svh" : "min-h-[78svh]")}>
       <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden>
         {video ? (
           <video
@@ -81,7 +81,7 @@ export function PageHero({ eyebrow, title, intro, image, video, objectPosition =
         <p className="ph-fade mb-5 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.3em] text-foreground/80">
           <span className="h-px w-10 bg-accent" aria-hidden /> {eyebrow}
         </p>
-        <h1 className="font-display text-[clamp(2.1rem,8vw,7.5rem)] font-black uppercase leading-[0.92] tracking-[-0.01em]">
+        <h1 className="font-display text-[clamp(3.5rem,10vw,10rem)] font-black uppercase leading-[0.92] tracking-[-0.035em]">
           {Array.isArray(title)
             ? title.map((t, i) => (
                 <span key={i} className="block overflow-hidden pb-[0.04em]">

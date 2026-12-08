@@ -98,10 +98,8 @@ function Hero() {
             gsap
               .timeline({ defaults: { ease: EASE } })
               .from(".h-media", { opacity: 0, scale: 1.1, duration: 2.6, ease: "power2.out" }, 0)
-              .from(".h-logo", { opacity: 0, y: 20, scale: 0.9, duration: 1.2 }, 0.3)
               .from(".h-title", { opacity: 0, letterSpacing: "0.22em", duration: 1.8 }, 0.45)
               .from(".h-fade", { opacity: 0, y: 18, duration: 1, stagger: 0.1 }, 1)
-              .from(".h-cta-line", { scaleX: 0, duration: 1.2, ease: "power3.inOut", stagger: 0.1 }, 1.1)
               .from(".h-index li", { opacity: 0, x: -14, duration: 0.8, stagger: 0.06 }, 1.2)
 
             // curtain: the hero stays pinned while the page rises over it
@@ -222,30 +220,29 @@ function Hero() {
         </div>
       </div>
 
-      {/* centre copy */}
-      <div className="h-content relative z-10 mx-auto flex h-full max-w-5xl flex-col items-center justify-center px-6 pt-10 text-center">
-        <img src="/media/brand/logo-light.png" alt="" width={605} height={449} className="h-logo h-24 w-auto sm:h-32" />
-        <h1 className="h-title mt-6 font-display text-[2.3rem] font-black uppercase leading-[1.0] tracking-[0.05em] sm:text-[clamp(2.75rem,5vw,5rem)] sm:tracking-[0.07em]">
-          Team Meckartans
-        </h1>
-        <p className="h-fade mt-4 font-display text-base font-bold uppercase tracking-[0.16em] sm:text-lg">
-          {SITE.tagline.split(". ").map((t, i, a) => (
-            <span key={i} className={i === a.length - 1 ? "text-accent" : ""}>
-              {t}
-              {i < a.length - 1 ? ". " : ""}
-            </span>
-          ))}
+      {/* Editorial race-cover composition */}
+      <div className="h-content hero-cover relative z-10 mx-auto flex h-full max-w-[1600px] flex-col justify-end px-6 pb-28 pt-32 sm:px-10 lg:px-16 lg:pb-32 xl:pl-[22%]">
+        <p className="h-fade hero-kicker font-mono text-[10px] uppercase tracking-[0.24em] text-white/80 sm:text-xs">
+          <span className="hero-kicker-dot" /><span>Student motorsport collective</span><span className="text-white/40">/</span><span>Est. {SITE.established}</span>
         </p>
-        <p className="h-fade mt-6 max-w-xl text-[15px] leading-relaxed text-foreground/85 sm:text-[17px]">{SITE.intro}</p>
-        <Link href="/about" className="group relative mt-10 flex h-14 w-[min(17rem,80vw)] items-center justify-center font-sans text-xs font-bold uppercase tracking-[0.2em]">
-          <span className="h-cta-line absolute inset-x-0 top-0 h-px bg-foreground/60 transition-colors duration-500 group-hover:bg-accent" aria-hidden />
-          <span className="transition-[letter-spacing] duration-500 ease-(--ease-out-expo) group-hover:tracking-[0.32em]">Discover</span>
-          <span className="h-cta-line absolute inset-x-0 bottom-0 h-px bg-foreground/60 transition-colors duration-500 group-hover:bg-accent" aria-hidden />
-        </Link>
+        <h1 className="h-title hero-title mt-6 font-display font-black uppercase">
+          <span>Made to</span>
+          <span className="hero-title-outline">race<span className="text-accent">.</span></span>
+        </h1>
+        <div className="h-fade hero-bottom mt-8 flex max-w-4xl flex-col gap-7 border-t border-white/30 pt-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-display text-lg font-bold uppercase tracking-[0.1em] sm:text-xl">Team Meckartans <span className="text-accent">/</span> {SITE.collegeShort}</p>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">{SITE.intro}</p>
+          </div>
+          <Link href="/about" className="hero-discover group inline-flex shrink-0 items-center gap-6 self-start font-mono text-[11px] uppercase tracking-[0.18em] sm:self-end">
+            Discover our story <span className="hero-discover-arrow"><ArrowUpRight className="size-5 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" aria-hidden /></span>
+          </Link>
+        </div>
       </div>
+      <div className="h-side hero-coordinate" aria-hidden>ENGINEERED BY STUDENTS <span>/</span> DRIVEN BY PURPOSE</div>
 
       {/* slide controls */}
-      <div className="h-side absolute bottom-7 left-1/2 z-10 flex -translate-x-1/2 items-center gap-3">
+      <div className="h-side absolute bottom-6 left-6 z-10 flex items-center gap-2 sm:left-10 lg:left-16">
         {SLIDES.map((_, i) => (
           <button
             key={i}
@@ -444,16 +441,18 @@ export default function Home() {
     <>
       <Hero />
       <div ref={main} className="relative z-10 bg-background">
-        <div className="stripes h-1.5 w-full opacity-90" aria-hidden />
+        <div className="race-ticker" aria-label="Team Meckartans: designed, built and raced by students">
+          <div aria-hidden="true"><span>DESIGNED BY STUDENTS</span><b>?</b><span>BUILT FOR THE TRACK</span><b>?</b><span>DRIVEN TO GO FURTHER</span><b>?</b><span>DESIGNED BY STUDENTS</span><b>?</b><span>BUILT FOR THE TRACK</span><b>?</b><span>DRIVEN TO GO FURTHER</span><b>?</b></div>
+        </div>
 
         {/* intro (words split in on scroll) + photo, then stats */}
-        <section className="py-16 lg:py-24">
+        <section className="home-intro py-20 lg:py-32">
           <Container>
             <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
               <div className="lg:col-span-7">
                 <Eyebrow className="reveal">Since {SITE.established} · {SITE.collegeShort}</Eyebrow>
                 <SplitText
-                  className="mt-8 font-display text-[clamp(1.35rem,2.4vw,2.25rem)] font-extrabold uppercase leading-[1.12]"
+                  className="mt-8 font-display text-[clamp(1.8rem,3.6vw,4rem)] font-extrabold uppercase leading-[1.02] tracking-[-0.02em]"
                   parts={[
                     { text: "Students from every engineering discipline, turning classroom concepts into karts and ATVs" },
                     { text: "that pass scrutineering and race at national level.", className: "text-muted-foreground" },
@@ -478,7 +477,7 @@ export default function Home() {
         </section>
 
         {/* major achievements (brief p.9: "add major achievements in the home page") */}
-        <section className="border-t border-border bg-card py-16 lg:py-24">
+        <section className="home-results border-t border-border bg-card py-20 lg:py-32">
           <Container>
             <SectionHeading
               eyebrow="Major achievements"
@@ -489,7 +488,7 @@ export default function Home() {
               {majors.map((e) => {
                 const best = [...(e.results ?? [])].sort((a, b) => a.rank - b.rank)[0]
                 return (
-                  <article key={e.id} className="reveal flex flex-col gap-3 bg-card p-5 lg:p-6">
+                  <article key={e.id} className="result-card reveal flex flex-col gap-3 bg-card p-6 lg:p-8">
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{e.title}</span>
                       {best && <Rank rank={best.rank} size="lg" />}
@@ -514,12 +513,12 @@ export default function Home() {
         <MkStrip />
 
         {/* explore: shortcuts to every page */}
-        <section className="border-t border-border py-16 lg:py-24">
+        <section className="home-explore border-t border-border py-20 lg:py-32">
           <Container>
             <SectionHeading eyebrow="Explore" title={<>Inside <span className="text-accent">Meckartans</span></>} />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {NAV.filter((n) => SHORTCUT_IMG[n.to]).map((n, i) => (
-                <Link key={n.to} href={n.to} className="reveal group relative isolate flex aspect-[2/1] flex-col justify-end overflow-hidden rounded-card border border-border p-5 sm:aspect-[4/3] lg:aspect-[16/10]">
+                <Link key={n.to} href={n.to} className="explore-card reveal group relative isolate flex aspect-[2/1] flex-col justify-end overflow-hidden rounded-card border border-border p-5 sm:aspect-[4/3] lg:aspect-[16/10]">
                   <img src={SHORTCUT_IMG[n.to]} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-60 transition-[transform,opacity] duration-[1.2s] ease-(--ease-out-expo) group-hover:scale-105 group-hover:opacity-80" />
                   <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/40 to-transparent" />
                   <span className="font-mono text-xs text-accent">0{i + 1}</span>

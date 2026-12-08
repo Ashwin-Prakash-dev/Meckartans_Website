@@ -39,7 +39,8 @@ export function SocialIcons({ className = "" }: { className?: string }) {
 /** Brief p.12: Contact Us as the page footer, on every page. */
 export function Footer() {
   return (
-    <footer id="contact" className="relative overflow-hidden border-t border-border bg-card">
+    <footer id="contact" className="site-footer relative overflow-hidden border-t border-border bg-card">
+      <div className={`${SHELL} footer-heading`} aria-hidden="true">LET?S BUILD<br /><span>WHAT?S NEXT.</span></div>
       <div className="stripes absolute right-0 top-0 h-1.5 w-1/3 opacity-90" aria-hidden />
       <div className={`${SHELL} grid gap-12 py-16 lg:grid-cols-12 lg:py-20`}>
         {/* brand */}
