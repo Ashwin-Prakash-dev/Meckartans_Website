@@ -5,8 +5,8 @@ import { useRef } from "react"
 import { COMMITTEE, COMMITTEE_PENDING_ROLES, COMMITTEE_SEASON, FACULTY, type Member } from "@/content/team"
 import { SITE } from "@/content/site"
 import { Pending } from "@/components/pending"
-import { Backdrop } from "@/components/backdrop"
-import { helmet } from "@/content/art/helmet"
+import { Backdrop, COVER_LANDSCAPE } from "@/components/backdrop"
+import { cockpit } from "@/content/art/cockpit"
 import { Container, Head } from "@/components/ui"
 import { gsap, MOTION_OK, useGSAP, useReveal } from "@/lib/motion"
 import { cn } from "@/lib/utils"
@@ -49,10 +49,9 @@ export default function Team() {
 
   return (
     <div ref={main}>
-      {/* the helmet looks the other way here, out over the headline */}
-      <Backdrop art={helmet} turn={-8} place="left-1/2 top-[-4svh] aspect-[16/10] h-[70svh] -translate-x-[73%] md:left-auto md:right-[-19vw] md:top-[46%] md:h-[min(132svh,82vw)] md:translate-x-0 md:-translate-y-1/2" />
+      <Backdrop art={cockpit} turn={3} place={`left-1/2 bottom-0 aspect-[16/10] h-[58svh] -translate-x-[61%] ${COVER_LANDSCAPE}`} />
       <section className="sheet h-svh min-h-[38rem]">
-        <Container className="absolute inset-x-0 bottom-0 pb-12 lg:pb-16">
+        <Container className="flex h-full flex-col pb-10 pt-28 md:landscape:justify-center md:landscape:pb-[17svh] md:landscape:pt-0">
           <h1 className="lines t-1 max-w-[13ch]">The people behind the build</h1>
           <p className="reveal t-lead mt-6 max-w-[36ch]">Faculty advisors and the student executive committee who lead Team Meckartans.</p>
         </Container>

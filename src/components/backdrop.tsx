@@ -9,6 +9,9 @@ import { cn } from "@/lib/utils"
 /** On wide screens a 1440:900 drawing covers the whole screen. */
 export const COVER = "md:top-1/2 md:h-auto md:min-h-full md:w-full md:min-w-[160svh] md:-translate-x-1/2 md:-translate-y-1/2"
 
+/** The same, but upright tablets keep the drawing below the words, as phones do. */
+export const COVER_LANDSCAPE = "md:landscape:bottom-auto md:landscape:top-1/2 md:landscape:h-auto md:landscape:min-h-full md:landscape:w-full md:landscape:min-w-[160svh] md:landscape:-translate-x-1/2 md:landscape:-translate-y-1/2"
+
 /**
  * The outline behind a page. It fills the opening screen, leans toward the pointer, and then stays behind the rest of
  * the page, faint and slowly turning as it scrolls. `place` sizes and positions it; the kart drawing is 512:690, all

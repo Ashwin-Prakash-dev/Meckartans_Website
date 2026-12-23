@@ -3,7 +3,7 @@
 The Next.js (App Router) version of the site built from **"Meckartans Website.pdf"** (the team's requirements brief).
 It began as a port of the Vite/React build in `../meckartans-web`. Content, routes and links are the same; the design is
 new: black, white and red. Every page opens on a line drawing that draws itself first and stays behind the page: the kart
-(home), the cockpit (about), a track corner (achievements) or the helmet (team, gallery, support). The MK Garage is the white room: there the drawing turns into the 3D kart as you scroll.
+(home), the kart from the side (about), the view from its seat (team), a track corner (achievements) or the helmet (gallery, support). The MK Garage is the white room: there the drawing turns into the 3D kart as you scroll.
 
 | Route | Page | Brief |
 |---|---|---|

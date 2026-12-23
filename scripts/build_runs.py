@@ -49,9 +49,9 @@ def join(parts, gap):
         done.append(cur)
     return sorted(done, key=size, reverse=True)
 
-for name, layer, keep in (("kart", None, 34), ("helmet", "helmet", 22), ("cockpit", None, 26), ("corner", None, 16), ("motor", None, 30)):
+for name, layer, keep in (("kart", None, 34), ("helmet", "helmet", 22), ("side", None, 24), ("cockpit", None, 26), ("corner", None, 16), ("motor", None, 30)):
     strokes = [s for s in json.load(open(f"src/content/drawing-{name}.json")) if s.get("layer") in (layer, "fine") and not s["fill"]]
-    short = 6 if name in ("cockpit", "corner", "motor") else 0 # hatching and stitching only slow the search down
+    short = 6 if name in ("side", "cockpit", "corner", "motor") else 0 # hatching and stitching only slow the search down
     runs = join([p for s in strokes for p in lines(s["d"]) if size(p) > short], 1.6)[:keep]
     json.dump([{"d": "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in p), "len": round(size(p) + 1)} for p in runs], open(f"src/content/runs-{name}.json", "w"), separators=(",", ":"))
     print(name, [round(size(p)) for p in runs])

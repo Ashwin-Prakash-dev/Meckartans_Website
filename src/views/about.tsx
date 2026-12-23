@@ -5,8 +5,8 @@ import Link from "next/link"
 
 import track from "@/content/drawing-track.json"
 import { ABOUT, SITE, SOCIALS, WORKSHOPS } from "@/content/site"
-import { Backdrop, COVER } from "@/components/backdrop"
-import { cockpit } from "@/content/art/cockpit"
+import { Backdrop, COVER_LANDSCAPE } from "@/components/backdrop"
+import { side } from "@/content/art/side"
 import { CursorPreview } from "@/components/cursor-preview"
 import { Outline } from "@/components/outline"
 import { Pending } from "@/components/pending"
@@ -80,9 +80,12 @@ export default function About() {
 
   return (
     <div ref={main}>
-      <Backdrop art={cockpit} turn={3} place={`left-1/2 bottom-0 aspect-[16/10] h-[58svh] -translate-x-[61%] md:bottom-auto ${COVER}`} />
+      <Backdrop art={side} turn={3} place={`left-1/2 bottom-[4svh] aspect-[16/10] w-[150vw] -translate-x-[62.4%] ${COVER_LANDSCAPE}`}>
+        {/* the big arc comes out of the dark, clear of the words */}
+        <div className="absolute inset-y-0 -left-[10%] hidden w-[52%] bg-linear-to-r from-background from-35% to-transparent md:landscape:block" />
+      </Backdrop>
       <section className="sheet h-svh min-h-[38rem]">
-        <Container className="flex h-full flex-col pb-10 pt-28 md:justify-center md:pb-0 md:pt-[4svh]">
+        <Container className="flex h-full flex-col pb-10 pt-28 md:landscape:justify-center md:landscape:pb-0 md:landscape:pt-[4svh]">
           <h1 className="lines t-1 md:max-w-[52vw]">Team Meckartans</h1>
           <p className="reveal t-lead mt-6 max-w-[40ch]">
             The official student motorsport team of {SITE.college}, {SITE.city}. Established in {SITE.established}.
