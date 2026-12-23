@@ -51,6 +51,8 @@ File: `src/content/achievements.ts`.
   MK-series slides.
 - **Photos** for MKE2 and MKeX1 (their cards show a blueprint placeholder). MK1, MK3, MK7 and MK12A use the photo panel
   from their spec slide; real photos would be better.
+- **MKE3** was added for the kart in the 3D model (number 113, "MK E3" on its nose). It has no year, specs or events yet;
+  its picture is a render of the model.
 - **MKX01 year** (brief says "Yr tbc"; its photos are dated Dec 2021 to Jun 2022).
 - The photo library has an **MK12B** folder (frame fabrication, 2021) that isn't in the brief's vehicle list. Should it be?
 

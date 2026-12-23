@@ -7,6 +7,7 @@ const queue = new Set<() => void>()
 
 export function setCovered(value: boolean) {
   covered = value
+  document.documentElement.classList.toggle("covered", value) // the outline waits too (globals.css)
   if (value) return
   const run = [...queue]
   queue.clear()

@@ -516,7 +516,7 @@ export function DepthField({
           fr.style.width = `${Math.abs(x1 - x0) + pad * 2}px`
           fr.style.height = `${Math.abs(y1 - y0) + pad * 2}px`
           fr.style.opacity = "1"
-          if (frameLabel.current) frameLabel.current.textContent = `${hovered.photo.label} · ${hovered.photo.cat}`
+          if (frameLabel.current) frameLabel.current.textContent = `${hovered.photo.label}, ${hovered.photo.cat}`
         } else if (fr.style.opacity !== "0") fr.style.opacity = "0"
       }
       const cursor = s.dragging ? "grabbing" : s.focus ? "default" : hovered ? "pointer" : "grab"
@@ -585,7 +585,7 @@ export function DepthField({
       <div ref={stage} className="sticky top-0 h-svh overflow-hidden">
         {/* the canvas is prepended here */}
         <div ref={frame} className="pointer-events-none absolute left-0 top-0 border border-foreground/70 opacity-0 transition-opacity duration-150" aria-hidden>
-          <span ref={frameLabel} className="absolute -top-6 left-0 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.2em] text-foreground/80" />
+          <span ref={frameLabel} className="t-small absolute -top-8 left-0 whitespace-nowrap font-semibold" />
         </div>
 
         <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-background via-background/60 to-transparent" aria-hidden />
@@ -610,13 +610,13 @@ export function DepthField({
           aria-live="polite"
         >
           {shown && (
-            <div className="flex items-center gap-4 rounded-base border border-border bg-background/75 py-2 pl-4 pr-2 backdrop-blur-md">
-              <span className="font-display text-base font-extrabold uppercase sm:text-lg">{shown.label}</span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{shown.cat}</span>
+            <div className="flex items-center gap-4 rounded-card bg-background py-2 pl-5 pr-2">
+              <span className="t-3">{shown.label}</span>
+              <span className="capitalize text-muted-foreground">{shown.cat}</span>
               <button
                 type="button"
                 onClick={() => onOpen(shown)}
-                className="flex items-center gap-2 rounded-base px-3 py-2 font-mono text-[10px] uppercase tracking-[0.2em] text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
+                className="flex items-center gap-2 rounded-base min-h-11 px-3 font-semibold transition-colors hover:bg-muted hover:text-foreground"
               >
                 <Maximize2 className="size-3.5" aria-hidden /> Full size
               </button>
@@ -624,7 +624,7 @@ export function DepthField({
                 type="button"
                 onClick={() => engine.current?.unfocus()}
                 aria-label="Close photo"
-                className="flex size-9 items-center justify-center rounded-full border border-border transition-colors hover:border-accent hover:bg-accent"
+                className="flex size-11 items-center justify-center rounded-base transition-colors hover:border-accent hover:bg-accent"
               >
                 <X className="size-4" aria-hidden />
               </button>

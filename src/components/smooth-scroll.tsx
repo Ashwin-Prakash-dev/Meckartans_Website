@@ -18,7 +18,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     // Re-measure scroll triggers once web fonts are in: text reflow after a late font swap would shift every trigger.
     document.fonts?.ready.then(() => ScrollTrigger.refresh())
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const l = new Lenis({ duration: 1.1, smoothWheel: true })
+    const l = new Lenis({ lerp: 0.11, smoothWheel: true })
     l.on("scroll", ScrollTrigger.update)
     const tick = (t: number) => l.raf(t * 1000)
     gsap.ticker.add(tick)
@@ -44,7 +44,7 @@ export function RouteScroll() {
       const hash = window.location.hash // Next doesn't expose the hash; read it after navigation
       const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null
       if (target) {
-        if (lenis) lenis.scrollTo(target, { offset: 0 })
+        if (lenis) lenis.scrollTo(target, { offset: 0, immediate: true })
         else target.scrollIntoView()
       } else {
         if (lenis) lenis.scrollTo(0, { immediate: true })

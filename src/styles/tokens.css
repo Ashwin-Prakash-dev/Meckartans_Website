@@ -1,54 +1,88 @@
-/* Design Tokens - Auto-generated */
-/* Do not edit directly - modify tokens.json instead */
+/* Generated from tokens.json by scripts/build_tokens.py. Edit tokens.json, not this file. */
 
-/* === PRIMITIVES === */
 :root {
-  --primitive-color-black: #08080A;
-  --primitive-color-ink: #111114;
-  --primitive-color-graphite: #1A1A1E;
-  --primitive-color-line: #26262B;
-  --primitive-color-steel: #8C8F98;
-  --primitive-color-bone: #F2F2F0;
-  --primitive-color-red: #E5202E;
-  --primitive-color-red-dim: #9E1620;
-  --primitive-font-display: var(--font-barlow-condensed), var(--font-display), 'Arial Narrow', sans-serif;
-  --primitive-font-body: var(--font-archivo), var(--font-sans), system-ui, sans-serif;
-  --primitive-font-mono: var(--font-ibm-plex-mono), var(--font-mono), ui-monospace, monospace;
-  --primitive-radius-sm: 2px;
-  --primitive-radius-md: 4px;
+  --primitive-color-black: #080809;
+  --primitive-color-black-raised: #121214;
+  --primitive-color-black-sunk: #1C1C1F;
+  --primitive-color-black-line: #313136;
+  --primitive-color-black-text: #A6A6AC;
+  --primitive-color-white: #FFFFFF;
+  --primitive-color-white-raised: #F5F6F7;
+  --primitive-color-white-sunk: #EBEDEF;
+  --primitive-color-white-line: #D3D7DA;
+  --primitive-color-white-text: #54585D;
+  --primitive-color-paper: #F5F6F6;
+  --primitive-color-red: #E0182A;
+  --primitive-color-red-dim: #B21420;
+  --primitive-font-text: var(--font-mona), system-ui, sans-serif;
+  --primitive-radius-sm: 3px;
+  --primitive-radius-md: 6px;
   --primitive-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --primitive-ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --primitive-ease-inout: cubic-bezier(0.7, 0, 0.2, 1);
   --primitive-duration-fast: 200ms;
   --primitive-duration-base: 450ms;
   --primitive-duration-slow: 900ms;
 }
 
-/* === SEMANTIC === */
+/* black, the default */
 :root {
-  --ds-color-background: #08080A;
-  --ds-color-foreground: #F2F2F0;
-  --ds-color-card: #111114;
-  --ds-color-card-foreground: #F2F2F0;
-  --ds-color-muted: #1A1A1E;
-  --ds-color-muted-foreground: #8C8F98;
-  --ds-color-border: #26262B;
-  --ds-color-accent: #E5202E;
-  --ds-color-on-accent: #F2F2F0;
-  --ds-color-accent-dim: #9E1620;
-  --ds-color-ring: #F2F2F0;
-  --ds-font-display: var(--font-barlow-condensed), var(--font-display), 'Arial Narrow', sans-serif;
-  --ds-font-sans: var(--font-archivo), var(--font-sans), system-ui, sans-serif;
-  --ds-font-mono: var(--font-ibm-plex-mono), var(--font-mono), ui-monospace, monospace;
-  --ds-radius-base: 2px;
-  --ds-radius-card: 4px;
+  --ds-color-background: #080809;
+  --ds-color-foreground: #F5F6F6;
+  --ds-color-card: #121214;
+  --ds-color-card-foreground: #F5F6F6;
+  --ds-color-muted: #1C1C1F;
+  --ds-color-muted-foreground: #A6A6AC;
+  --ds-color-border: #313136;
+  --ds-color-accent: #E0182A;
+  --ds-color-on-accent: #FFFFFF;
+  --ds-color-accent-dim: #B21420;
+  --ds-color-ring: #F5F6F6;
+  --ds-font-display: var(--font-mona), system-ui, sans-serif;
+  --ds-font-sans: var(--font-mona), system-ui, sans-serif;
+  --ds-radius-base: 3px;
+  --ds-radius-card: 6px;
   --ds-motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ds-motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ds-motion-ease-in-out: cubic-bezier(0.7, 0, 0.2, 1);
   --ds-motion-dur-fast: 200ms;
   --ds-motion-dur-base: 450ms;
   --ds-motion-dur-slow: 900ms;
 }
 
-/* === COMPONENTS === */
-:root {
-
+.ink {
+  --ds-color-background: #080809;
+  --ds-color-foreground: #F5F6F6;
+  --ds-color-card: #121214;
+  --ds-color-card-foreground: #F5F6F6;
+  --ds-color-muted: #1C1C1F;
+  --ds-color-muted-foreground: #A6A6AC;
+  --ds-color-border: #313136;
+  --ds-color-accent: #E0182A;
+  --ds-color-on-accent: #FFFFFF;
+  --ds-color-accent-dim: #B21420;
+  --ds-color-ring: #F5F6F6;
 }
+
+.lab {
+  --ds-color-background: #FFFFFF;
+  --ds-color-foreground: #080809;
+  --ds-color-card: #F5F6F7;
+  --ds-color-card-foreground: #080809;
+  --ds-color-muted: #EBEDEF;
+  --ds-color-muted-foreground: #54585D;
+  --ds-color-border: #D3D7DA;
+  --ds-color-accent: #E0182A;
+  --ds-color-on-accent: #FFFFFF;
+  --ds-color-ring: #080809;
+}
+
+.flag {
+  --ds-color-background: #E0182A;
+  --ds-color-foreground: #FFFFFF;
+  --ds-color-muted: #B21420;
+  --ds-color-muted-foreground: #FFFFFF;
+  --ds-color-border: #FFFFFF;
+  --ds-color-accent: #080809;
+  --ds-color-on-accent: #FFFFFF;
+  --ds-color-ring: #FFFFFF;
+}
+

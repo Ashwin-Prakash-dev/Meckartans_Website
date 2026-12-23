@@ -17,7 +17,6 @@ import { ArrowRight } from "lucide-react"
 import { SITE } from "@/content/site"
 import { CATEGORY_LABEL, VEHICLES } from "@/content/vehicles"
 import { useLenis } from "@/components/smooth-scroll"
-import { Eyebrow } from "@/components/ui"
 import { cn, SHELL } from "@/lib/utils"
 
 const ITEMS = VEHICLES.filter((v) => v.image)
@@ -41,6 +40,8 @@ const FULL_SPEED = 10 // vehicles per second that count as "full" bend
 const LIFT = 0.22 // hover: toward the viewer
 
 const pad = (n: number) => String(n).padStart(2, "0")
+
+const Eyebrow = ({ children }: { children: React.ReactNode }) => <p className="text-muted-foreground">{children}</p>
 
 export function MkPlanes() {
   const track = useRef<HTMLElement>(null)

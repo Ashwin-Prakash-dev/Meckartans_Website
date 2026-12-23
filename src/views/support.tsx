@@ -1,24 +1,26 @@
 "use client"
 
-import { useRef, useState } from "react"
-import { Check, Copy, Download, Mail, Phone, PlayCircle } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { Check, Copy } from "lucide-react"
 
 import { SITE } from "@/content/site"
 import { BANK, CROWDFUNDING, SPONSORSHIP } from "@/content/support"
-import { PageHero } from "@/components/page-hero"
+import { Backdrop } from "@/components/backdrop"
+import { helmet } from "@/content/art/helmet"
+import { Outline } from "@/components/outline"
 import { Pending } from "@/components/pending"
-import { Container, SectionHeading } from "@/components/ui"
-import { useReveal } from "@/lib/motion"
+import { Container, Head, Roll } from "@/components/ui"
+import { gsap, useReveal } from "@/lib/motion"
 
 function CopyRow({ label, value }: { label: string; value: string | null }) {
   const [done, setDone] = useState(false)
   return (
-    <div className="flex items-center justify-between gap-4 py-3.5">
-      <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{label}</dt>
-      <dd className="flex items-center gap-2 text-sm font-medium">
+    <div className="flex min-h-14 items-center justify-between gap-4 border-b border-border py-2.5">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="flex items-center gap-2 font-semibold">
         {value ? (
           <>
-            <span className="font-mono">{value}</span>
+            <span className="[overflow-wrap:anywhere]">{value}</span>
             <button
               type="button"
               onClick={() => {
@@ -26,10 +28,10 @@ function CopyRow({ label, value }: { label: string; value: string | null }) {
                 setDone(true)
                 setTimeout(() => setDone(false), 1200)
               }}
-              className="rounded-base p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-              aria-label={`Copy ${label}`}
+              className="flex size-11 items-center justify-center rounded-base hover:bg-muted"
+              aria-label={done ? `${label} copied` : `Copy ${label}`}
             >
-              {done ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+              {done ? <Check className="size-4" /> : <Copy className="size-4" />}
             </button>
           </>
         ) : (
@@ -40,138 +42,152 @@ function CopyRow({ label, value }: { label: string; value: string | null }) {
   )
 }
 
+/** The helmet draws itself, then its eye line follows the pointer. */
+/** The helmet on its sheet; the red eye line follows the pointer up and down. */
+function Helmet() {
+  const eye = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!eye.current || !window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return
+    const turn = gsap.quickTo(eye.current, "rotation", { duration: 0.9, ease: "power3" })
+    const move = (e: PointerEvent) => turn((0.5 - e.clientY / window.innerHeight) * 26)
+    window.addEventListener("pointermove", move, { passive: true })
+    return () => window.removeEventListener("pointermove", move)
+  }, [])
+  // a 1440 x 900 sheet that covers the screen; narrow screens see its right half, above the words
+  return (
+    <Backdrop art={helmet} turn={7} place="left-1/2 top-0 aspect-[16/10] h-[62svh] -translate-x-[73%] md:h-auto md:min-h-full md:w-full md:min-w-[160svh] md:-translate-x-1/2">
+      <div className="absolute inset-0 opacity-60"><Outline strokes={helmet.strokes} layer="track" viewBox="0 0 1440 900" className="h-full w-full" /></div>
+      <div ref={eye} className="absolute inset-0 origin-[65.18%_48.1%]"><Outline strokes={helmet.strokes} layer="guide" viewBox="0 0 1440 900" className="h-full w-full" /></div>
+    </Backdrop>
+  )
+}
+
+function Hero() {
+  return (
+    <section className="sheet h-svh min-h-[40rem]">
+      <Container className="absolute inset-x-0 bottom-0 pb-10 md:pb-16">
+        <h1 className="lines t-1 max-w-[8ch]">Fuel the next MK</h1>
+        <p className="reveal t-lead mt-6 max-w-[42ch]">Every vehicle is designed, fabricated and tested by students. Back the journey through crowdfunding, or partner with us as a sponsor.</p>
+        <div className="reveal mt-8 flex flex-wrap gap-3">
+          <a href="#journey" className="btn btn-red roll-on"><Roll>Support our journey</Roll></a>
+          <a href="#sponsorship" className="btn btn-line roll-on"><Roll>Sponsorship portal</Roll></a>
+        </div>
+      </Container>
+    </section>
+  )
+}
+
 export default function Support() {
   const main = useRef<HTMLDivElement>(null)
   useReveal(main)
   const mail = `mailto:${SITE.email}?subject=${encodeURIComponent(SPONSORSHIP.mailSubject)}`
 
   return (
-    <>
-      <PageHero
-        eyebrow="Support us"
-        title={["Fuel the", <span key="n" className="text-accent">next MK</span>]}
-        intro="Every vehicle is designed, fabricated and tested by students. Back the journey through crowdfunding, or partner with us as a sponsor."
-        image="/media/hero/support.webp"
-        objectPosition="50% 55%"
-      >
-        <div className="flex flex-wrap gap-3">
-          <a href="#journey" className="bg-accent px-7 py-4 font-mono text-xs uppercase tracking-[0.2em] text-on-accent transition-colors hover:bg-accent-dim">Support our journey</a>
-          <a href="#sponsorship" className="border border-foreground/40 px-7 py-4 font-mono text-xs uppercase tracking-[0.2em] transition-colors hover:border-accent">Sponsorship portal</a>
-        </div>
-      </PageHero>
+    <div ref={main}>
+      <Helmet />
+      <Hero />
 
-      <div ref={main}>
-        {/* support our journey */}
-        <section id="journey" className="scroll-mt-20 py-24 lg:py-32">
-          <Container>
-            <SectionHeading eyebrow="Support our journey" title={<>Join the <span className="text-accent">drive</span></>} aside={CROWDFUNDING.pitch} />
-            <div className="grid gap-5 lg:grid-cols-12">
-              {/* CFR video */}
-              <div className="reveal relative aspect-video overflow-hidden rounded-card border border-border bg-card lg:col-span-7">
-                {CROWDFUNDING.cfrVideoUrl ? (
-                  CROWDFUNDING.cfrVideoUrl.includes("youtube") ? (
-                    <iframe src={CROWDFUNDING.cfrVideoUrl} title="Team Meckartans CFR video" allow="accelerometer; encrypted-media; picture-in-picture" allowFullScreen className="h-full w-full" />
-                  ) : (
-                    <video src={CROWDFUNDING.cfrVideoUrl} controls playsInline className="h-full w-full object-cover" />
-                  )
+      <section id="journey" className="sheet py-24 lg:py-40">
+        <Container>
+          <Head title="Join the drive">{CROWDFUNDING.pitch}</Head>
+          <div className="mt-14 grid gap-x-10 gap-y-14 lg:mt-20 lg:grid-cols-12">
+            <div className="ink wipe relative aspect-video self-start overflow-hidden rounded-card lg:col-span-7">
+              {CROWDFUNDING.cfrVideoUrl ? (
+                CROWDFUNDING.cfrVideoUrl.includes("youtube") ? (
+                  <iframe src={CROWDFUNDING.cfrVideoUrl} title="Team Meckartans CFR video" allow="accelerometer; encrypted-media; picture-in-picture" allowFullScreen className="h-full w-full" />
                 ) : (
-                  <>
-                    <img src="/media/gallery-reel-poster.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-35" />
-                    <div className="relative flex h-full flex-col items-center justify-center gap-4 text-center">
-                      <PlayCircle className="size-14 text-foreground/70" aria-hidden />
-                      <p className="font-display text-xl font-black uppercase">Team CFR video</p>
-                      <Pending what="Video" />
-                    </div>
-                  </>
-                )}
-              </div>
-
-              <div className="flex flex-col gap-5 lg:col-span-5">
-                {/* crowdfunding */}
-                <article className="reveal relative overflow-hidden rounded-card border border-border bg-gradient-to-br from-accent-dim/50 via-card to-card p-7">
-                  <div className="stripes absolute -right-6 top-0 h-full w-16 opacity-25" aria-hidden />
-                  <h3 className="font-display text-2xl font-black uppercase">Crowdfunding</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-foreground/80">Contribute through our crowdfunding campaign. Every contribution goes into building and racing the next vehicle.</p>
-                  <div className="mt-6">
-                    {CROWDFUNDING.campaignUrl ? (
-                      <a href={CROWDFUNDING.campaignUrl} target="_blank" rel="noreferrer" className="inline-block bg-accent px-6 py-3.5 font-mono text-xs uppercase tracking-[0.2em] text-on-accent hover:bg-accent-dim">Back our team ↗</a>
-                    ) : (
-                      <Pending what="Campaign link" />
-                    )}
+                  <video src={CROWDFUNDING.cfrVideoUrl} poster="/media/gallery-reel-poster.jpg" controls playsInline className="h-full w-full object-cover" />
+                )
+              ) : (
+                <>
+                  <img src="/media/gallery-reel-poster.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+                  <div className="scrim absolute inset-0" />
+                  <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-3 p-6">
+                    <p className="t-3">Team CFR video</p>
+                    <Pending what="Video" className="border-foreground/60 text-foreground" />
                   </div>
-                </article>
-
-                {/* bank */}
-                <article className="reveal rounded-card border border-border bg-card p-7">
-                  <h3 className="font-display text-2xl font-black uppercase">Bank transfer</h3>
-                  <dl className="mt-3 divide-y divide-border">
-                    {BANK.map((b) => <CopyRow key={b.label} label={b.label} value={b.value} />)}
-                  </dl>
-                </article>
-              </div>
+                </>
+              )}
             </div>
-          </Container>
-        </section>
-
-        {/* sponsorship */}
-        <section id="sponsorship" className="scroll-mt-20 border-t border-border bg-card py-24 lg:py-32">
-          <Container>
-            <SectionHeading
-              eyebrow="Sponsorship portal"
-              title={<>Partner with <span className="text-accent">Meckartans</span></>}
-              aside="Your brand on our vehicles, kit and channels, at national student motorsport events. Get in touch with the sponsorship wing."
-            />
-            <div className="grid gap-5 lg:grid-cols-3">
-              <article className="reveal min-w-0 rounded-card border border-border bg-background p-6 sm:p-7">
-                <h3 className="font-display text-xl font-black uppercase">Sponsorship wing</h3>
-                <ul className="mt-5 flex flex-col gap-5">
-                  {SPONSORSHIP.wing.map((p) => (
-                    <li key={p.role}>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{p.role}</p>
-                      <p className="mt-1 font-display text-base font-bold uppercase">{p.name ?? <Pending what="Name" />}</p>
-                      <div className="mt-2 flex flex-col gap-1.5 text-sm">
-                        {p.phone ? <a href={`tel:${p.phone}`} className="inline-flex items-center gap-2 hover:text-accent"><Phone className="size-3.5" />{p.phone}</a> : <Pending what="Phone" />}
-                        {p.email && <a href={`mailto:${p.email}`} className="inline-flex items-center gap-2 hover:text-accent"><Mail className="size-3.5" />{p.email}</a>}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-
-              <article className="reveal flex min-w-0 flex-col rounded-card border border-border bg-background p-6 sm:p-7">
-                <h3 className="font-display text-xl font-black uppercase">Brochure & enquiries</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Download the sponsorship brochure, or write to us and we'll send the current deck.</p>
-                <div className="mt-auto flex flex-col gap-3 pt-6">
-                  {SPONSORSHIP.brochureUrl ? (
-                    <a href={SPONSORSHIP.brochureUrl} download className="inline-flex items-center justify-center gap-2 bg-accent px-6 py-3.5 font-mono text-xs uppercase tracking-[0.2em] text-on-accent hover:bg-accent-dim"><Download className="size-4" /> Brochure (PDF)</a>
+            <div className="flex flex-col gap-14 lg:col-span-5">
+              <div className="reveal">
+                <h3 className="t-3">Crowdfunding</h3>
+                <p className="mt-3 max-w-[48ch] text-muted-foreground">Contribute through our crowdfunding campaign. Every contribution goes into building and racing the next vehicle.</p>
+                <div className="mt-5">
+                  {CROWDFUNDING.campaignUrl ? (
+                    <a href={CROWDFUNDING.campaignUrl} target="_blank" rel="noreferrer" className="btn btn-red roll-on"><Roll>Back our team</Roll></a>
                   ) : (
-                    <Pending what="Brochure PDF" />
+                    <Pending what="Campaign link" />
                   )}
-                  <a href={mail} className="inline-flex items-center justify-center gap-2 border border-foreground/40 px-4 py-3.5 font-mono text-xs uppercase tracking-[0.12em] hover:border-accent sm:px-6 sm:tracking-[0.2em]"><Mail className="size-4 shrink-0" /> <span className="min-w-0 break-all">{SITE.email}</span></a>
                 </div>
-              </article>
-
-              <article className="reveal min-w-0 rounded-card border border-border bg-background p-6 sm:p-7">
-                <h3 className="font-display text-xl font-black uppercase">Our sponsors</h3>
-                {SPONSORSHIP.history.length ? (
-                  <ul className="mt-5 grid grid-cols-2 gap-3">
-                    {SPONSORSHIP.history.map((s) => (
-                      <li key={s.name} className="flex aspect-[3/2] items-center justify-center rounded-base border border-border p-3 text-center text-sm">
-                        {s.logo ? <img src={s.logo} alt={s.name} className="max-h-full" /> : s.name}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <div className="mt-5 flex flex-col gap-3">
-                    <p className="text-sm text-muted-foreground">Sponsor history, season by season.</p>
-                    <Pending what="Sponsor list & logos" />
-                  </div>
-                )}
-              </article>
+              </div>
+              <div className="reveal">
+                <h3 className="t-3">Bank transfer</h3>
+                <dl className="mt-4 border-t border-border">
+                  {BANK.map((b) => <CopyRow key={b.label} label={b.label} value={b.value} />)}
+                </dl>
+              </div>
             </div>
-          </Container>
-        </section>
-      </div>
-    </>
+          </div>
+        </Container>
+      </section>
+
+      <section id="sponsorship" className="sheet flag py-24 lg:py-36">
+        <Container className="grid items-end gap-x-10 gap-y-14 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-7">
+            <h2 className="lines t-1">Partner with Meckartans</h2>
+            <p className="reveal t-lead mt-8 max-w-[40ch]">Your brand on our vehicles, kit and channels, at national student motorsport events. Get in touch with the sponsorship wing.</p>
+            <a href={mail} className="btn btn-red roll-on reveal mt-10 max-w-full"><Roll>Email the sponsorship wing</Roll></a>
+            <p className="reveal mt-3 [overflow-wrap:anywhere]">{SITE.email}</p>
+          </div>
+          {/* the panels a sponsor's name goes on */}
+          <div className="lab wipe min-w-0 overflow-hidden rounded-card lg:col-span-5">
+            <img src="/media/kart/mke3-side.webp" alt="The MK E3 kart from the side, showing its bodywork panels" loading="lazy" className="aspect-[5/4] w-full object-cover object-[50%_70%]" />
+          </div>
+        </Container>
+      </section>
+
+      <section className="sheet py-20 lg:py-28">
+        <Container className="grid gap-x-10 gap-y-14 md:grid-cols-3">
+          <div className="reveal min-w-0">
+            <h3 className="t-3">Sponsorship wing</h3>
+            <ul className="mt-5 flex flex-col gap-6">
+              {SPONSORSHIP.wing.map((p) => (
+                <li key={p.role} className="flex flex-col items-start gap-1.5">
+                  <p className="text-muted-foreground">{p.role}</p>
+                  <p className="font-semibold">{p.name ?? <Pending what="Name" />}</p>
+                  {p.phone ? <a href={`tel:${p.phone}`} className="link">{p.phone}</a> : <Pending what="Phone" />}
+                  {p.email && <a href={`mailto:${p.email}`} className="link">{p.email}</a>}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="reveal min-w-0">
+            <h3 className="t-3">Brochure</h3>
+            <p className="mt-5 max-w-[36ch] text-muted-foreground">Download the sponsorship brochure, or write to us and we’ll send the current deck.</p>
+            <div className="mt-5">
+              {SPONSORSHIP.brochureUrl ? <a href={SPONSORSHIP.brochureUrl} download className="btn roll-on"><Roll>Brochure (PDF)</Roll></a> : <Pending what="Brochure PDF" />}
+            </div>
+          </div>
+          <div className="reveal min-w-0">
+            <h3 className="t-3">Our sponsors</h3>
+            {SPONSORSHIP.history.length ? (
+              <ul className="mt-5 grid grid-cols-2 gap-3">
+                {SPONSORSHIP.history.map((s) => (
+                  <li key={s.name} className="flex aspect-[3/2] items-center justify-center rounded-card bg-card p-4 text-center">
+                    {s.logo ? <img src={s.logo} alt={s.name} className="max-h-full" /> : s.name}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <>
+                <p className="mt-5 text-muted-foreground">Sponsor history, season by season.</p>
+                <Pending what="Sponsor list and logos" className="mt-5" />
+              </>
+            )}
+          </div>
+        </Container>
+      </section>
+    </div>
   )
 }

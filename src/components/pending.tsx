@@ -9,15 +9,8 @@ export const SHOW_PENDING = true
 export function Pending({ what, className }: { what?: string; className?: string }) {
   if (!SHOW_PENDING) return null
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-base border border-dashed border-foreground/25 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground",
-        className
-      )}
-      title={what ? `${what}: to be added` : "To be added"}
-    >
-      <span className="size-1 rounded-full bg-accent" aria-hidden />
-      {what ? `${what} · to be added` : "To be added"}
+    <span className={cn("t-small inline-block w-fit rounded-base border border-dashed border-muted-foreground/70 px-2 py-0.5 font-normal tracking-normal text-muted-foreground [font-stretch:100%]", className)}>
+      {what ? `${what} to be added` : "To be added"}
     </span>
   )
 }

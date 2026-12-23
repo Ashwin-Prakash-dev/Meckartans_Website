@@ -1,7 +1,8 @@
+/* Hallmark: redesign, genre bespoke/brand, ground black, white type, accent team red; the garage is a white lab. Type Mona Sans wide/normal. Copy pass and motion after unslop by Damir Sokolovsky, CC BY 4.0. */
 @import "tailwindcss";
 @import "../styles/tokens.css";
 
-/* Generated semantic tokens (--ds-*) -> Tailwind utilities. Change colours/fonts in tokens.json, not here. */
+/* Semantic tokens (--ds-*) -> Tailwind utilities. Change colours and fonts in tokens.json, not here. */
 @theme inline {
   --color-background: var(--ds-color-background);
   --color-foreground: var(--ds-color-foreground);
@@ -16,150 +17,135 @@
   --color-ring: var(--ds-color-ring);
   --font-display: var(--ds-font-display);
   --font-sans: var(--ds-font-sans);
-  --font-mono: var(--ds-font-mono);
   --radius-base: var(--ds-radius-base);
   --radius-card: var(--ds-radius-card);
   --ease-out-expo: var(--ds-motion-ease-out);
-  --animate-marquee: marquee var(--duration) linear infinite;
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(calc(-100% - var(--gap))); }
-  }
 }
 
-html { background: var(--ds-color-background); color-scheme: dark; }
+:root {
+  --floor: var(--primitive-color-black);
+  color-scheme: dark;
+  --gutter: clamp(1.25rem, 3.6vw, 4rem);
+}
+
+@layer base {
+html:has(.lab-page) { --floor: var(--primitive-color-white); }
+html { background: var(--floor); overflow-x: clip; scrollbar-color: var(--ds-color-muted-foreground) transparent; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
 body {
   margin: 0;
-  background: var(--ds-color-background);
+  overflow-x: clip;
   color: var(--ds-color-foreground);
   font-family: var(--ds-font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  font-weight: 430;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
+.ink, .lab, .flag { background: var(--ds-color-background); color: var(--ds-color-foreground); }
+.lab { color-scheme: light; }
 ::selection { background: var(--ds-color-accent); color: var(--ds-color-on-accent); }
 :focus-visible { outline: 2px solid var(--ds-color-ring); outline-offset: 3px; }
 img, video { display: block; }
-
-/* Custom motorsport kart cursor (desktop fine pointer only) */
-@media (hover: hover) and (pointer: fine) {
-  html,
-  body,
-  input,
-  select,
-  textarea {
-    cursor: url('/media/cursor-kart-32.png') 4 4, auto;
-  }
-
-  a,
-  button,
-  [role="button"],
-  [role="tab"],
-  [role="link"],
-  .cursor-pointer,
-  summary {
-    cursor: url('/media/cursor-kart-hover-32.png') 4 4, pointer !important;
-  }
 }
 
+@layer components {
+/* ---------------------------------------------------------------- type
+   One family. Wide for anything you read from across the paddock, normal width for sentences. */
+.t-hero, .t-1, .t-2, .t-3, .t-num, .wide { font-stretch: 125%; }
+.t-hero, .t-1, .t-2, .t-3 { min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
+.t-hero { font-size: clamp(2.7rem, 8.7vw, 11rem); font-weight: 680; line-height: 0.94; letter-spacing: -0.045em; }
+.t-1 { font-size: clamp(2.4rem, 6.2vw, 7.5rem); font-weight: 660; line-height: 0.98; letter-spacing: -0.04em; }
+.t-2 { font-size: clamp(1.9rem, 3.9vw, 4.6rem); font-weight: 640; line-height: 1.03; letter-spacing: -0.035em; }
+.t-3 { font-size: clamp(1.2rem, 1.6vw, 1.7rem); font-weight: 620; line-height: 1.18; letter-spacing: -0.02em; }
+.t-num { font-size: clamp(3.4rem, 9vw, 11rem); font-weight: 660; line-height: 0.86; letter-spacing: -0.055em; }
+.t-say { font-size: clamp(1.45rem, 2.65vw, 3rem); font-weight: 480; line-height: 1.18; letter-spacing: -0.024em; }
+.t-lead { font-size: clamp(1.1rem, 1.35vw, 1.4rem); line-height: 1.45; letter-spacing: -0.008em; }
+.t-small { font-size: 0.9375rem; line-height: 1.45; }
 
-:root {
-  --font-display: var(--font-barlow-condensed);
-  --font-sans: var(--font-archivo);
-  --font-mono: var(--font-ibm-plex-mono);
+/* ---------------------------------------------------------------- layers
+   z 0 the outline behind the page (components/backdrop.tsx), z 1 the page */
+.sheet { position: relative; z-index: 1; }
+
+/* ---------------------------------------------------------------- controls */
+.btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.75rem;
+  min-height: 3.25rem; padding: 0.5rem 1.625rem; overflow: hidden; isolation: isolate;
+  border-radius: var(--ds-radius-base); font-stretch: 112%; font-weight: 600; font-size: 1rem; line-height: 1.2; letter-spacing: -0.01em;
+  background: var(--ds-color-foreground); color: var(--ds-color-background);
+}
+.btn::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--btn-over, var(--ds-color-accent));
+  transform: translateY(101%) skewY(6deg); transform-origin: 0 100%; transition: transform 0.55s var(--ds-motion-ease-out);
+}
+.btn-red { background: var(--ds-color-accent); color: var(--ds-color-on-accent); --btn-over: var(--ds-color-foreground); }
+.btn-red:hover { color: var(--ds-color-background); }
+.btn-line { background: transparent; color: var(--ds-color-foreground); box-shadow: inset 0 0 0 1.5px var(--ds-color-foreground); --btn-over: var(--ds-color-foreground); }
+.btn-line:hover { color: var(--ds-color-background); }
+.btn, .btn-red, .btn-line { transition: color 0.35s var(--ds-motion-ease-out); }
+.btn:active { transform: translateY(1px); }
+@media (hover: hover) {
+  .btn:hover::before { transform: none; }
+  .btn:not(.btn-red, .btn-line):hover { color: var(--ds-color-on-accent); }
 }
 
-/* Team trim (from the jersey): diagonal red + white racing stripes. */
-.stripes {
-  background: repeating-linear-gradient(
-    -60deg,
-    var(--ds-color-accent) 0 10px,
-    transparent 10px 16px,
-    var(--ds-color-foreground) 16px 19px,
-    transparent 19px 34px
-  );
+.link { background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat; padding-bottom: 2px; transition: background-size 0.5s var(--ds-motion-ease-out); }
+.link-quiet { background-size: 0 1.5px; }
+@media (hover: hover) {
+  .link:hover { background-size: 0 1.5px; background-position: 100% 100%; }
+  .link-quiet:hover { background-size: 100% 1.5px; background-position: 0 100%; }
 }
 
-/* Faint technical-drawing grid. */
-.bg-blueprint {
-  background-image:
-    linear-gradient(to right, var(--ds-color-border) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--ds-color-border) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 15%, transparent 75%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 15%, transparent 75%);
-  opacity: 0.5;
+/* photo grade: dark where the words sit, and at the top when the navigation lies over a bright sky */
+.scrim { background: linear-gradient(to top, color-mix(in srgb, var(--primitive-color-black) 88%, transparent), color-mix(in srgb, var(--primitive-color-black) 38%, transparent) 38%, transparent 68%); }
+.scrim-top { background: linear-gradient(to bottom, color-mix(in srgb, var(--primitive-color-black) 86%, transparent), color-mix(in srgb, var(--primitive-color-black) 62%, transparent) 5rem, transparent 14rem); }
+
+/* the garage: a white cove, a shade deeper where the wall meets the polished floor */
+.lab-room { background: linear-gradient(to bottom, var(--primitive-color-white), var(--primitive-color-white-raised) 34%, var(--primitive-color-white-sunk) 56%, var(--primitive-color-white) 92%); }
+
+/* a word that rolls to a copy of itself */
+.roll { display: inline-grid; overflow: hidden; line-height: inherit; padding-block: 0.06em; margin-block: -0.06em; }
+.roll > span { grid-area: 1 / 1; transition: transform 0.5s var(--ds-motion-ease-out); }
+.roll > span + span { transform: translateY(112%); }
+@media (hover: hover) {
+  .roll-on:hover .roll > span, .roll-on:focus-visible .roll > span { transform: translateY(-112%); }
+  .roll-on:hover .roll > span + span, .roll-on:focus-visible .roll > span + span { transform: none; }
 }
 
-/* Photo grade for full-bleed backgrounds: dim + darker centre + fade into the page at the bottom. */
-.photo-scrim {
-  background:
-    radial-gradient(ellipse 60% 55% at 50% 52%, color-mix(in srgb, var(--ds-color-background) 50%, transparent), transparent 80%),
-    linear-gradient(to bottom, color-mix(in srgb, var(--ds-color-background) 55%, transparent) 0%, transparent 30%, transparent 55%, var(--ds-color-background) 100%);
+/* ---------------------------------------------------------------- outlines
+   .draw  every stroke grows like a pen line, once
+   the lights that then run along it are components/lights.tsx */
+.outline-art { position: relative; }
+.outline-art svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.outline-art path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.outline-art .red { stroke: var(--ds-color-accent); }
+.outline-art .solid { fill: currentColor; stroke: none; animation: fade-in 0.6s calc(0.7s + var(--t, 0.75) * 0.8s) both; }
+.outline-art .solid.red { fill: var(--ds-color-accent); stroke: none; }
+.draw path:not(.solid) { stroke-dasharray: var(--len) var(--len); animation: pen 1.15s var(--ds-motion-ease-in-out) calc(var(--t) * 0.7s) both; }
+.fine { animation: sweep 1.7s var(--ds-motion-ease-in-out) 0.1s both; }
+.fine svg { will-change: transform; }
+.covered .outline-art path { animation-play-state: paused; } /* waits for the page transition to clear */
+@keyframes sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes pen { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
 }
 
-@keyframes scrollcue { 0% { transform: translateY(-100%); } 100% { transform: translateY(200%); } }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
-}
-
-@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.08); } }
-@keyframes slidefill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-
-/* ---- Server-rendering addition (not needed in the Vite build, which rendered client-side only) ----
-   Elements animated on load / on scroll start hidden *before first paint* so the server HTML doesn't flash
-   before GSAP takes over (GSAP's documented FOUC pattern). The `js` class is set by an inline script in
-   layout.tsx; it's removed again after 4s if the app never hydrates, so content can't stay hidden. */
-.js .fouc { visibility: hidden; }
+/* ---------------------------------------------------------------- server HTML starts hidden only while scripting is on
+   `js` is set by an inline script in layout.tsx and taken off again after 4s if the app never hydrates. */
 .js .reveal { opacity: 0; }
-.js .split-word { opacity: 0; } /* components/split-text.tsx */
-.js .clip-reveal { clip-path: inset(100% 0 0 0); } /* wiped up into view (home intro photo) */
+.js .lines { visibility: hidden; }
+.js .wipe { clip-path: inset(100% 0 0 0); }
+
 @media (prefers-reduced-motion: reduce) {
-  .js .fouc { visibility: visible; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; transition-delay: 0s !important; }
   .js .reveal { opacity: 1; }
-  .js .split-word { opacity: 1; }
-  .js .clip-reveal { clip-path: none; }
+  .js .lines { visibility: visible; }
+  .js .wipe { clip-path: none; }
 }
 
-/* Race-cover art direction */
-.hero-cover { text-shadow: 0 2px 24px rgba(0,0,0,.25); }
-.hero-kicker { display: flex; align-items: center; gap: .8rem; }
-.hero-kicker-dot { flex: 0 0 auto; width: .5rem; height: .5rem; border-radius: 50%; background: var(--ds-color-accent); box-shadow: 0 0 18px var(--ds-color-accent); }
-.hero-title { font-size: clamp(5.5rem, 12.5vw, 13.5rem); line-height: .72; letter-spacing: -.055em; }
-.hero-title > span { display: block; }
-.hero-title > span + span { margin-top: .16em; }
-.hero-title-outline { color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.9); }
-.hero-title-outline .text-accent { -webkit-text-stroke: 0; }
-.hero-discover-arrow { display: grid; width: 3.25rem; height: 3.25rem; place-items: center; border: 1px solid rgba(255,255,255,.65); border-radius: 50%; transition: background .3s, border-color .3s; }
-.hero-discover:hover .hero-discover-arrow { background: var(--ds-color-accent); border-color: var(--ds-color-accent); }
-.hero-coordinate { position: absolute; right: 2rem; bottom: 5rem; z-index: 10; writing-mode: vertical-rl; font: 10px var(--ds-font-mono); letter-spacing: .22em; color: rgba(255,255,255,.7); }
-.hero-coordinate span { color: var(--ds-color-accent); margin: .75rem 0; }
-.race-ticker { overflow: hidden; background: var(--ds-color-accent); color: white; }
-.race-ticker > div { display: flex; width: max-content; align-items: center; gap: 2rem; padding: .9rem 0; font: 700 .7rem var(--ds-font-mono); letter-spacing: .18em; animation: ticker 32s linear infinite; }
-.race-ticker b { font-size: 1.2rem; line-height: 1; }
-@keyframes ticker { to { transform: translateX(-50%); } }
-.home-intro { background: radial-gradient(ellipse at 85% 25%, rgba(130,30,36,.14), transparent 35%); }
-.home-intro figure > div { border-radius: 0; }
-.home-intro figure { position: relative; }
-.home-intro figure::before { content: '01 / THE PEOPLE'; position: absolute; top: 1rem; left: 1rem; z-index: 2; padding: .6rem .8rem; background: var(--ds-color-accent); color: white; font: 10px var(--ds-font-mono); letter-spacing: .14em; }
-.home-results { background-image: linear-gradient(115deg, rgba(255,255,255,.025), transparent 50%); }
-.result-card { min-height: 220px; transition: background .35s ease, transform .35s ease; }
-.result-card:hover { background: #222124; }
-.explore-card { border-radius: 0; }
-.explore-card::after { content: ''; position: absolute; inset: .75rem; border: 1px solid rgba(255,255,255,.18); pointer-events: none; transition: inset .4s, border-color .4s; }
-.explore-card:hover::after { inset: .45rem; border-color: rgba(255,255,255,.5); }
-.page-hero::after { content: ''; position: absolute; right: 4%; bottom: 0; width: 1px; height: 25%; background: linear-gradient(transparent, var(--ds-color-accent)); }
-.site-footer { background: #0c0c0d; }
-.footer-heading { padding-top: clamp(4rem, 8vw, 8rem); padding-bottom: clamp(2rem, 4vw, 4rem); border-bottom: 1px solid var(--ds-color-border); font-family: var(--ds-font-display); font-size: clamp(3.5rem, 9vw, 9rem); font-weight: 900; line-height: .82; letter-spacing: -.045em; }
-.footer-heading span { color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.55); }
-@media (max-width: 639px) {
-  .hero-kicker { gap: .5rem; font-size: 9px; letter-spacing: .12em; }
-  .hero-kicker > span { white-space: nowrap; }
-  .hero-title { font-size: clamp(5rem, 22vw, 8rem); }
-  .hero-coordinate { display: none; }
-  .hero-bottom { padding-top: 1rem; }
-}
-@media (prefers-reduced-motion: reduce) { .race-ticker > div { animation: none; } }
+/* line masks made by SplitText: room for descenders and for the wide face's overhang */
+.ln { padding: 0.04em 0.06em 0.16em; }
+.ln-mask { margin: -0.04em -0.06em -0.16em; }

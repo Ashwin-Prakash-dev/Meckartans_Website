@@ -10,7 +10,7 @@ export type Vehicle = {
   year: string | null
   category: Category
   image: string | null // /media/vehicles/<slug>.webp
-  imageKind?: "photo" | "slide" // "slide" = photo panel cropped from the official spec slide
+  imageKind?: "photo" | "slide" | "model" // "slide" = photo panel cropped from the official spec slide, "model" = render of the 3D kart
   engine?: string | null
   chassis?: string | null
   weight?: string | null
@@ -132,6 +132,8 @@ export const VEHICLES: Vehicle[] = [
     galleryLabel: "MKE1",
   },
   { slug: "mke2", name: "MKE2", year: "2025", category: "electric", image: null, engine: null, chassis: null, weight: null, events: [] },
+  // Not in the brief: added because it is the kart the 3D model was made from ("MK E3", race number 113). Year and specs to confirm.
+  { slug: "mke3", name: "MKE3", year: null, category: "electric", image: img("mke3"), imageKind: "model", engine: null, chassis: null, weight: null, events: [] },
   {
     slug: "mkx01", name: "MKX01", year: null, category: "atv", image: img("mkx01"), // brief: "Yr tbc" (photos are dated Dec 2021 – Jun 2022)
     engine: null, chassis: null, weight: null, events: [],

@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { Menu, X } from "lucide-react"
+import { usePathname, useRouter } from "next/navigation"
 
 import { NAV, SITE } from "@/content/site"
+import { SOCIAL_LINKS } from "@/components/footer"
 import { useLenis } from "@/components/smooth-scroll"
-import { EASE, gsap, ScrollTrigger, useGSAP } from "@/lib/motion"
+import { Roll } from "@/components/ui"
+import { EASE, gsap, useGSAP } from "@/lib/motion"
+import { setCovered } from "@/lib/page-transition"
 import { cn, SHELL } from "@/lib/utils"
 
 /** Scrolls to the footer contact block from any page. */
@@ -17,145 +19,221 @@ export function useGoContact() {
     e?.preventDefault()
     const el = document.getElementById("contact")
     if (!el) return
-    if (lenis) lenis.scrollTo(el)
-    else el.scrollIntoView({ behavior: "smooth" })
+    if (lenis) lenis.scrollTo(el, { duration: 1.4 })
+    else el.scrollIntoView()
   }
 }
 
+const Logo = ({ dark }: { dark: boolean }) => (
+  <img src={`/media/brand/logo-${dark ? "light" : "dark"}.png`} alt={SITE.name} width={605} height={449} className="h-12 w-auto sm:h-14" />
+)
+
 export function Nav() {
   const bar = useRef<HTMLElement>(null)
-  const [solid, setSolid] = useState(false)
   const [open, setOpen] = useState(false)
-  const lenis = useLenis()
+  const [solid, setSolid] = useState(false)
+  const [dark, setDark] = useState(true)
   const pathname = usePathname()
-  const isActive = (to: string) => pathname === to || pathname.startsWith(to + "/") // NavLink's default matching
   const goContact = useGoContact()
 
-  useEffect(() => setOpen(false), [pathname])
+  // Clear over the top of a page, on its own ground once scrolled. Leaves on the way down, returns on the way up,
+  // and takes the light or dark colours of whatever is under it.
   useEffect(() => {
-    if (open) lenis?.stop()
-    else lenis?.start()
-    document.documentElement.style.overflow = open ? "hidden" : ""
-  }, [open, lenis])
-
-  // Transparent over the hero; solid once scrolled. Hides while scrolling down, returns on scroll up.
-  useGSAP(
-    () => {
-      let hidden = false
-      const st = ScrollTrigger.create({
-        start: 0,
-        end: "max",
-        onUpdate: (self) => {
-          const y = self.scroll()
-          setSolid(y > 60)
-          const hide = self.direction === 1 && y > 240
-          if (hide !== hidden) {
-            hidden = hide
-            gsap.to(bar.current, { yPercent: hide ? -110 : 0, duration: 0.5, ease: EASE, overwrite: true })
-          }
-        },
-      })
-      return () => st.kill()
-    },
-    { scope: bar }
-  )
-
-  const link = "relative py-1 transition-colors duration-(--ds-motion-dur-fast) hover:text-foreground"
+    let last = window.scrollY
+    let hidden = false
+    let queued = 0
+    const look = () => {
+      queued = 0
+      const y = window.scrollY
+      const hide = y > last && y > 240
+      if (Math.abs(y - last) > 3 && hide !== hidden) {
+        hidden = hide
+        gsap.to(bar.current, { yPercent: hide ? -105 : 0, duration: 0.55, ease: EASE, overwrite: true })
+      }
+      last = y
+      setSolid(y > 60)
+      const under = document.elementsFromPoint(window.innerWidth / 2, 40).find((e) => !bar.current?.contains(e) && !e.closest("dialog"))
+      // behind the open menu nothing can be found: keep the colours the page starts with
+      if (under) setDark(under.closest(".lab, .ink, .flag")?.classList.contains("lab") !== true)
+    }
+    const on = () => (queued ||= requestAnimationFrame(look))
+    setDark(pathname !== "/garage")
+    look()
+    const later = [120, 700].map((ms) => window.setTimeout(on, ms)) // a new page has just been put in
+    window.addEventListener("scroll", on, { passive: true })
+    const ground = (e: Event) => (setSolid(false), setDark((e as CustomEvent<boolean>).detail)) // the transition sheet is passing under
+    window.addEventListener("ground", ground)
+    return () => {
+      window.removeEventListener("ground", ground)
+      window.removeEventListener("scroll", on)
+      later.forEach(clearTimeout)
+      cancelAnimationFrame(queued)
+    }
+  }, [pathname])
 
   return (
     <>
       <header
         ref={bar}
         onFocusCapture={() => gsap.to(bar.current, { yPercent: 0, duration: 0.3 })}
-        className={cn(
-          "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-500",
-          solid ? "border-b border-border bg-background/85 backdrop-blur-md" : "border-b border-transparent"
-        )}
+        className={cn("fixed inset-x-0 top-0 z-50 text-foreground transition-[background-color] duration-300", !dark && "lab")}
+        style={{ backgroundColor: solid ? "var(--ds-color-background)" : "transparent" }}
       >
-        {!solid && <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-background/80 to-transparent" aria-hidden />}
-        <div className={cn(SHELL, "relative flex h-[72px] items-center justify-between gap-6")}>
+        <div className={cn(SHELL, "flex h-20 items-center justify-between gap-6 sm:h-24")}>
           <Link href="/" aria-label={`${SITE.name}, home`} className="shrink-0">
-            <img src="/media/brand/logo-light.png" alt={SITE.name} width={605} height={449} className="h-11 w-auto" />
+            <Logo dark={dark} />
           </Link>
-
-          <nav aria-label="Primary" className="hidden items-center gap-7 font-sans text-xs font-semibold uppercase tracking-[0.12em] text-foreground/75 xl:flex">
-            {NAV.map((n) =>
-              n.to.startsWith("#") ? (
-                <a key={n.label} href="#contact" onClick={goContact} className={cn(link, "border border-foreground/35 px-4 py-2.5 hover:border-accent")}>
-                  {n.label}
-                </a>
-              ) : (
-                <Link key={n.to} href={n.to} aria-current={isActive(n.to) ? "page" : undefined} className={cn(link, isActive(n.to) && "text-foreground")}>
-                  {n.label}
-                  <span className={cn("absolute -bottom-1 left-0 h-px bg-accent transition-all duration-500", isActive(n.to) ? "w-full" : "w-0")} aria-hidden />
-                </Link>
-              )
-            )}
-          </nav>
-
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-foreground xl:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-          >
-            Menu <Menu className="size-5" aria-hidden />
-          </button>
+          <div className="flex items-center gap-6 sm:gap-8">
+            <Link href="/support" className="link link-quiet hidden font-semibold sm:inline">Support us</Link>
+            <a href="#contact" onClick={goContact} className="link link-quiet hidden font-semibold sm:inline">Contact</a>
+            <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open} className="btn roll-on min-h-12 px-6">
+              <Roll>Menu</Roll>
+            </button>
+          </div>
         </div>
       </header>
-
-      {open && <MobileMenu onClose={() => setOpen(false)} onContact={(e) => { setOpen(false); setTimeout(() => goContact(e), 50) }} />}
+      {open && <FullMenu onClosed={() => setOpen(false)} />}
     </>
   )
 }
 
-function MobileMenu({ onClose, onContact }: { onClose: () => void; onContact: (e: React.MouseEvent) => void }) {
-  const root = useRef<HTMLDivElement>(null)
-  useGSAP(
+const PREVIEW: Record<string, string> = {
+  "/about": "/media/gallery/18-l.webp",
+  "/team": "/media/hero/home-2.webp",
+  "/gallery": "/media/gallery/168-l.webp",
+  "/garage": "/media/vehicles/mk8.webp",
+  "/achievements": "/media/hero/achievements.webp",
+  "/support": "/media/hero/support.webp",
+  "#contact": "/media/gallery/69-l.webp",
+}
+
+/**
+ * Full-screen menu. A native modal <dialog>, so focus stays inside and Esc works without extra code.
+ * The clip-path opening follows "Immersive Full Screen Navigation" (21st.dev 27229), rebuilt here.
+ */
+function FullMenu({ onClosed }: { onClosed: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const lenis = useLenis()
+  const router = useRouter()
+  const pathname = usePathname()
+  const from = useRef(pathname)
+  const leaving = useRef(false)
+  const [active, setActive] = useState(() => Math.max(0, NAV.findIndex((n) => n.to === pathname)))
+  const goContact = useGoContact()
+
+  const { contextSafe } = useGSAP(
     () => {
-      gsap.from(root.current, { opacity: 0, duration: 0.3 })
-      gsap.from(".m-item", { y: 30, opacity: 0, duration: 0.6, ease: EASE, stagger: 0.05, delay: 0.05 })
+      const d = dialog.current!
+      if (!d.open) d.showModal()
+      lenis?.stop()
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      if (calm) return
+      gsap
+        .timeline({ defaults: { ease: EASE } })
+        .fromTo(d, { clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)" }, { clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", duration: 0.8, ease: "power4.inOut" })
+        .from(".m-line > *", { yPercent: 110, duration: 1, stagger: 0.045 }, 0.42)
+        .from(".m-fade", { opacity: 0, duration: 0.7, stagger: 0.08 }, 0.7)
     },
-    { scope: root }
+    { scope: dialog }
   )
+
+  const close = contextSafe((then?: () => void) => {
+    if (leaving.current && !then) return
+    const d = dialog.current
+    if (!d) return
+    const done = () => {
+      d.close()
+      lenis?.start()
+      then?.()
+      onClosed()
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return done()
+    gsap.killTweensOf(d)
+    gsap.fromTo(d, { clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)" }, { clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)", duration: 0.7, ease: "power4.inOut", onComplete: done })
+  })
+
+  // The menu already covers the screen, so the page changes under it and it closes onto the new one.
+  const visit = (e: React.MouseEvent, to: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    if (leaving.current) return
+    if (to === pathname) return close()
+    leaving.current = true
+    setCovered(true)
+    router.push(to)
+  }
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose()
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [onClose])
+    if (from.current === pathname) return
+    const id = window.setTimeout(() => {
+      setCovered(false)
+      close(() => {})
+    }, 120)
+    return () => window.clearTimeout(id)
+  }, [pathname])
+  useEffect(() => () => { if (leaving.current) setCovered(false) }, [])
 
   return (
-    <div ref={root} id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-[60] overflow-y-auto bg-background">
-      <div className="stripes pointer-events-none absolute -right-10 top-0 h-full w-24 opacity-20" aria-hidden />
-      <div className="flex h-[72px] items-center justify-between px-5 sm:px-8">
-        <img src="/media/brand/logo-light.png" alt="" className="h-11 w-auto" />
-        <button type="button" onClick={onClose} className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em]">
-          Close <X className="size-5" aria-hidden />
-        </button>
+    <dialog
+      ref={dialog}
+      aria-label="Menu"
+      onCancel={(e) => {
+        e.preventDefault()
+        close()
+      }}
+      data-lenis-prevent
+      className="ink fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain p-0"
+    >
+      <div className={cn(SHELL, "flex min-h-full flex-col")}>
+        <div className="flex h-20 shrink-0 items-center justify-between sm:h-24">
+          <Link href="/" onClick={(e) => visit(e, "/")} aria-label={`${SITE.name}, home`}>
+            <Logo dark />
+          </Link>
+          <button type="button" onClick={() => close()} className="btn roll-on min-h-12 px-6">
+            <Roll>Close</Roll>
+          </button>
+        </div>
+        <div className="grid flex-1 items-center gap-10 py-6 lg:grid-cols-12">
+          <nav aria-label="Primary" className="lg:col-span-7">
+            <ul className="flex flex-col">
+              {NAV.map((n, i) => (
+                <li key={n.to} className="m-line overflow-hidden">
+                  <a
+                    href={n.to}
+                    onMouseEnter={() => setActive(i)}
+                    onFocus={() => setActive(i)}
+                    onClick={(e) => (n.to.startsWith("#") ? (e.preventDefault(), close(() => goContact())) : visit(e, n.to))}
+                    aria-current={pathname === n.to ? "page" : undefined}
+                    className={cn("roll-on wide block py-[0.09em] text-[clamp(2.1rem,min(6vw,8.6vh),6.2rem)] font-[640] leading-[1.02] tracking-[-0.04em] transition-colors duration-300", i === active ? "text-foreground" : "text-foreground lg:text-muted-foreground/70")}
+                  >
+                    <Roll>{n.label}</Roll>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="m-fade relative hidden aspect-[4/5] max-h-[62vh] w-full overflow-hidden rounded-card lg:col-span-4 lg:col-start-9 lg:block" aria-hidden>
+            {NAV.map((n, i) => (
+              <img
+                key={n.to}
+                src={PREVIEW[n.to]}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out-expo"
+                style={{ transform: `translateY(${i === active ? 0 : i < active ? -101 : 101}%)` }}
+              />
+            ))}
+          </div>
+        </div>
+        <div className="m-fade flex flex-wrap items-baseline justify-between gap-x-10 gap-y-4 pb-8 pt-2 text-muted-foreground">
+          <p>{NAV[active].blurb}</p>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            {SOCIAL_LINKS.map((s) => (
+              <li key={s.label}>
+                <a href={s.href} target={s.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="link link-quiet text-foreground">{s.label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <nav aria-label="Mobile" className="px-5 pb-16 pt-6 sm:px-8">
-        <ol className="flex flex-col">
-          {NAV.map((n, i) => (
-            <li key={n.label} className="m-item border-b border-border">
-              {n.to.startsWith("#") ? (
-                <a href="#contact" onClick={onContact} className="flex items-baseline gap-4 py-5">
-                  <span className="font-mono text-xs text-accent">0{i + 1}</span>
-                  <span className="font-display text-3xl font-bold uppercase">{n.label}</span>
-                </a>
-              ) : (
-                <Link href={n.to} className="flex items-baseline gap-4 py-5">
-                  <span className="font-mono text-xs text-accent">0{i + 1}</span>
-                  <span>
-                    <span className="block font-display text-3xl font-bold uppercase">{n.label}</span>
-                    <span className="mt-1 block text-sm text-muted-foreground">{n.blurb}</span>
-                  </span>
-                </Link>
-              )}
-            </li>
-          ))}
-        </ol>
-      </nav>
-    </div>
+    </dialog>
   )
 }
